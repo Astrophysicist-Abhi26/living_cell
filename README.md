@@ -68,4 +68,4 @@ The page rebuild and the recording step were checked from a fresh copy of this r
 
 ## Licence
 
-No licence has been chosen yet.
+The code is under the [MIT licence](LICENSE). The licence does not cover the film or rendered images.
