@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+*.pyc
+src/pdb/
+src/lib/
+src/plan.pkl
+src/plan.png
+src/app.bundle.js
+src/cell.html
+src/*.npz
+src/film/clips/
+src/film/live.json
+src/film/data.tgz

@@ -1,0 +1,7 @@
+{
+  "name": "living-cell",
+  "private": true,
+  "scripts": { "build": "python3 build_html.py && cp cell.html ../docs/index.html" },
+  "dependencies": { "fflate": "0.8.4", "n8ao": "1.10.1", "three": "0.170.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
