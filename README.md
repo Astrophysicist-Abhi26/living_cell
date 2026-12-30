@@ -42,7 +42,7 @@ npm run build      # writes ../docs/index.html
 These scripts were written for one Linux workstation with an NVIDIA GPU. They expect their own folder `~/living_cell`, Blender 5.2, PyTorch with CUDA, and a disk for the scan's labels (7 GB). Paths are at the top of each script. They were not re-run from a fresh copy.
 
 1. `cell/geo.py`, `mem.py`, `scene8.py`, `paths8.py`, `out8.py`, then `node rec8.bundle.mjs rec` (all in `cell/build_all.sh`).
-2. `film8/crowd8.py` packs 1.8 million proteins; `geo8.py`, `prep8.py`, `relief8.py` make the geometry; `bd8.py` lets the crowd drift.
+2. `film8/crowd8.py` packs 1.8 million proteins; `geo8.py`, `prep8.py`, `relief8.py` make the geometry; `fixmix.py` exchanges a few complexes that the protein table puts in the wrong place; `bd8.py` lets the crowd drift.
 3. `film8/face8.py`, `pts8.py`, `cell8.py`, `cell9.py` make the rest of the cell; `match8.py` matches its colours.
 4. `film8/film4k.sh 40 SHOT...` renders; `onefilm8.py` joins the shots with captions, names and credits.
 5. `web/webdata8.py`, `webbig8.py`, `skin8.py`, `ctx8.py`, then `packweb8.py` and `web8.py` make the data of the page.
