@@ -34,7 +34,7 @@ def labels(rec,n):
     for k,l in enumerate(rec['lab']):
         P=np.array([q if q else [np.nan]*2 for q in l['p']],float)[:n]; ok=~np.isnan(P[:,0])&(P[:,0]>.02)&(P[:,0]<.98)&(P[:,1]>.03)&(P[:,1]<.80); 
         if not ok.any(): continue
-        i=np.arange(len(P)); P=np.stack([np.interp(i,i[ok],P[ok,c]) for c in (0,1)],1)*[W,H]; vis=np.zeros(n); lim=np.where(ok&(i>=t0)&(i<n-14),1.,0.); v=0.
+        i=np.arange(len(P)); P=np.stack([np.interp(i,i[ok],P[ok,c]) for c in (0,1)],1)*[W,H]; vis=np.zeros(n); lim=np.where(ok&(i>=(10 if l.get('e') else t0))&(i<n-14),1.,0.); v=0.
         for j in i: v=min(1,v+1/12) if lim[j] else max(0,v-1/9); vis[j]=v
         if vis.max()<.9: continue
         j=int(np.argmax(vis>.05)); w=d.textlength(l['t'],font=f)+108; h=84; s=-1 if P[j,0]<W/2 else 1; best=None
