@@ -41,15 +41,16 @@ vec3 octD(vec2 f){ f = f * 2.0 - 1.0; vec3 n = vec3(f, 1.0 - abs(f.x) - abs(f.y)
 void basis(vec3 d, out vec3 r, out vec3 u){ vec3 a = abs(d.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0); r = normalize(cross(a, d)); u = cross(d, r); }`;
 // thermal motion + per-category state, identical in impostor and mesh paths
 const G_INST = /* glsl */`
-uniform float uTime, uJig; uniform highp sampler2D uSpec; uniform sampler2D uPal; uniform int uHide, uHero; uniform float uHeroAmt; uniform vec3 uFocusP; uniform float uFocusR;
+uniform float uTime, uJig, uTint; uniform highp sampler2D uSpec; uniform sampler2D uPal; uniform int uHide, uHero; uniform float uHeroAmt; uniform vec3 uFocusP; uniform float uFocusR;
 const float AMP[16] = float[16](0.75, 0.6, 0.55, 0.22, 0.05, 0.06, 0.0, 0.25, 0.18, 0.12, 0.05, 0.4, 0.22, 0.4, 0.45, 0.06);
 void state(vec3 C0, vec4 q0, vec4 info, out vec3 C, out vec4 q, out vec3 col, out float glow, out float dim, out bool hid){
-  int cr = int(info.z + 0.5), cat = cr & 15; hid = ((uHide >> cat) & 1) == 1; float jig = cr > 15 ? 0.0 : uJig;                       // machines moved by the page itself are not shaken on top
+  int cr = int(info.z + 0.5), cat = cr & 15; bool moved = (cr & 16) != 0, crowd = (cr & 32) != 0; hid = ((uHide >> cat) & 1) == 1; float jig = moved ? 0.0 : uJig;                       // machines moved by the page itself are not shaken on top
   ivec3 k3 = ivec3(floor(C0 * 16.0 + 0.5)); uint h3 = uint(k3.x) * 73856093u ^ uint(k3.y) * 19349663u ^ uint(k3.z) * 83492791u; h3 ^= h3 >> 13; h3 *= 1540483477u; h3 ^= h3 >> 15; float seed = float(h3 & 1023u) * 0.0974; float amp = AMP[cat] * jig, t = uTime;
   C = C0 + amp * vec3(sin(t * 1.7 + seed * 13.0) + 0.5 * sin(t * 3.9 + seed), sin(t * 1.31 + seed * 7.0 + 1.7) + 0.5 * sin(t * 4.3 + seed * 5.0), 0.7 * sin(t * 2.07 + seed * 3.0 + 0.5));
   q = normalize(qmul(qax(rdir(seed + 11.0), amp * (0.16 * sin(t * 0.9 + seed) + 0.10 * sin(t * 2.3 + seed * 2.0))), q0));
-  if (cat <= 2 && cr < 16) { float g = cat == 0 ? 1.0 : 0.62; C += uJig * g * vec3(2.6 * sin(t * 0.31 + seed * 3.1) + 1.4 * sin(t * 0.83 + seed * 9.0), 2.6 * sin(t * 0.27 + seed * 5.3 + 1.0) + 1.4 * sin(t * 0.91 + seed * 4.0), 1.1 * sin(t * 0.37 + seed * 7.7)); q = normalize(qmul(qax(rdir(seed + 3.0), uJig * t * (hh(seed + 5.0) - 0.5) * 1.1), q)); }
+  if (cat <= 2 && !moved) { float g = crowd ? 0.42 : cat == 0 ? 1.0 : 0.62; C += uJig * g * vec3(2.6 * sin(t * 0.31 + seed * 3.1) + 1.4 * sin(t * 0.83 + seed * 9.0), 2.6 * sin(t * 0.27 + seed * 5.3 + 1.0) + 1.4 * sin(t * 0.91 + seed * 4.0), 1.1 * sin(t * 0.37 + seed * 7.7)); q = normalize(qmul(qax(rdir(seed + 3.0), uJig * (crowd ? 0.7 * sin(t * 0.23 + seed * 2.7) + 0.35 * sin(t * 0.61 + seed) : t * (hh(seed + 5.0) - 0.5) * 1.1)), q)); }
   vec3 c = texelFetch(uPal, ivec2(int(info.y + 0.5), 0), 0).rgb; col = pow(c, vec3(2.2)) * (0.90 + 0.20 * hh(seed + 2.0));
+  if (crowd) { float l = dot(col, vec3(0.2126, 0.7152, 0.0722)); col = mix(vec3(l), col, cat == 1 ? 0.88 : cat == 0 ? 0.84 : 1.0) * (cat == 2 ? 1.0 : 0.84); if (cat == 0) col = mix(col, l * vec3(0.39, 0.92, 1.20), uTint); col *= 1.0 + uTint * 0.85; }
   glow = 0.0; dim = 1.0;
   if (uHeroAmt > 0.001) { bool h = ((uHero >> cat) & 1) == 1 && distance(C0, uFocusP) < uFocusR; if (h) glow = 0.30 * uHeroAmt; else dim = 1.0 - 0.34 * uHeroAmt; }
 }`;
