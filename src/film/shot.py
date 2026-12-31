@@ -1,5 +1,5 @@
 # shot.py — renders one shot of the film: the still cell plus everything that moves, frame by frame
-import sys, os; sys.path.insert(0, os.path.expanduser('~/living_cell'))
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build import *
 AMP = np.array([0.75, 0.6, 0.55, 0.22, 0.05, 0.06, 0.0, 0.25, 0.18, 0.12, 0.05, 0.4, 0.22, 0.4, 0.45, 0.06], np.float32)
 def fr(x): return x - np.floor(x)
@@ -53,7 +53,7 @@ class Vesicles:
     def __init__(s, M, k=8):
         s.S = {}
         for r in (22, 25, 28):
-            d = np.load(f'{G}/ves{r}.npz'); pc = bpy.data.pointclouds.new(f'ves{r}'); pc.resize(len(d['p'])); pc.attributes['position'].data.foreach_set('vector', (d['p'] * U).ravel()); (pc.attributes.get('radius') or pc.attributes.new('radius', 'FLOAT', 'POINT')).data.foreach_set('value', np.full(len(d['p']), .50 * U, np.float32)); pc.materials.append(M['lipid']); me = mesh(f'vesw{r}', d['v'], d['f']); me.materials.append(M['wall']); s.S[r] = [(bpy.data.objects.new(f'v{r}_{i}', pc), bpy.data.objects.new(f'w{r}_{i}', me)) for i in range(k)]
+            d = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), f'ves{r}.npz')); pc = bpy.data.pointclouds.new(f'ves{r}'); pc.resize(len(d['p'])); pc.attributes['position'].data.foreach_set('vector', (d['p'] * U).ravel()); (pc.attributes.get('radius') or pc.attributes.new('radius', 'FLOAT', 'POINT')).data.foreach_set('value', np.full(len(d['p']), .56 * U, np.float32)); pc.materials.append(M['lipid']); me = mesh(f'vesw{r}', d['v'], d['f']); me.materials.append(M['wall']); s.S[r] = [(bpy.data.objects.new(f'v{r}_{i}', pc), bpy.data.objects.new(f'w{r}_{i}', me)) for i in range(k)]
             for a in s.S[r]:
                 for o in a: bpy.context.scene.collection.objects.link(o); o.location = (0, 0, -900)
     def set(s, B):
@@ -142,7 +142,7 @@ class Pit:
         s.fill(s.vcu, s.pts * f + c, np.ones(len(s.pts), bool))
 class Clip:
     def __init__(s, cid):
-        s.J = J = json.load(open(f'{R}/clips/{cid}.json')); a = np.fromfile(f'{R}/clips/{cid}.bin', np.float32); nm, nt, nb = sum(J['cm']), sum(J['ct']), sum(J['cb']); s.m = a[:nm * 12].reshape(-1, 12); s.t = a[nm * 12:(nm + nt) * 12].reshape(-1, 12); s.b = a[(nm + nt) * 12:].reshape(-1, 7); assert len(s.b) == nb; s.om, s.ot, s.ob = [np.r_[0, np.cumsum(J[k])] for k in ('cm', 'ct', 'cb')]; s.pal = np.array([lin(h) for h in J['pal']]); s.n = J['n']
+        s.J = J = json.load(open(f'{CLIPS}/{cid}.json')); a = np.fromfile(f'{CLIPS}/{cid}.bin', np.float32); nm, nt, nb = sum(J['cm']), sum(J['ct']), sum(J['cb']); s.m = a[:nm * 12].reshape(-1, 12); s.t = a[nm * 12:(nm + nt) * 12].reshape(-1, 12); s.b = a[(nm + nt) * 12:].reshape(-1, 7); assert len(s.b) == nb; s.om, s.ot, s.ob = [np.r_[0, np.cumsum(J[k])] for k in ('cm', 'ct', 'cb')]; s.pal = np.array([lin(h) for h in J['pal']]); s.n = J['n']
     def view(s, f): return dict(zip(('x', 'y', 'z', 'D', 't', 'a'), s.J['views'][f]))
     def mol(s, f): return s.m[s.om[f]:s.om[f + 1]]
     def seg(s, f): return s.t[s.ot[f]:s.ot[f + 1]]
@@ -151,7 +151,7 @@ class Film(Shot):
     def __init__(s, cid, w, h, spp, thr=.02):
         s.C = C = Clip(cid); s.cid = cid; idx = np.unique(np.linspace(0, C.n - 1, 9).round().astype(int)); super().__init__([C.view(i) for i in idx], w, h, spp, thr); s.setsun(C.view(C.n - 1)['a']); s.px = 2 * s.D * TAN15 / h * (1 if s.Dmax / s.D < 1.8 else (s.Dmax / s.D) ** .5); s.membranes()
         s.body(); s.rim.data.energy = {'open': 3.0, 'whole': 3.0, 'surface': 1.6, 'endo': 1.2}.get(cid, 0.)
-        s.strands_live(); s.molecules(); S = s.S; assert s.keys == C.J['keys'], 'species order differs'; s.J = Jitter(np.round(s.P0 * 16) / 16, s.Q0, S['CA'].astype(int)); s.sid = S['sid'].astype(np.int32); s.dyn = s.lib.cloud('dyn', [0], np.array([[0, 0, -1e5]]), np.array([[0, 0, 0, 1.]]), [1.], np.ones((1, 3))); s.sb = Points('strands', s.M['bead']); s.ves = Vesicles(s.M); s.pit = None
+        s.strands_live(); e = [C.mol(int(f)) for f in idx[len(idx) // 3:]]; e = np.concatenate(e) if e else np.zeros((0, 12), np.float32); s.extra = (e[:, 1:4].astype(np.float32), e[:, 0].astype(int)); s.molecules(); S = s.S; assert s.keys == C.J['keys'], 'species order differs'; s.J = Jitter(np.round(s.P0 * 16) / 16, s.Q0, S['CA'].astype(int)); s.sid = S['sid'].astype(np.int32); s.dyn = s.lib.cloud('dyn', [0], np.array([[0, 0, -1e5]]), np.array([[0, 0, 0, 1.]]), [1.], np.ones((1, 3))); s.sb = Points('strands', s.M['bead']); s.ves = Vesicles(s.M); s.pit = None
         if cid == 'endo': L = json.load(open(f'{R}/data/live.json'))['live'] if os.path.exists(f'{R}/data/live.json') else None; e = L['endo']; s.pit = Pit(s, e[:2], e[2:4]); s.pit.take(s); s.untake()
         s.lid = s.make_lid() if C.J.get('lid') else None; log('ready', cid, C.n, 'frames')
     def untake(s):

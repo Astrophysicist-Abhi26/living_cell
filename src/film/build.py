@@ -1,5 +1,5 @@
 # build.py — loads the prepared cell into Blender for one shot (geometry outside the shot's view is left out) and renders it
-import sys, os; sys.path.insert(0, os.path.expanduser('~/living_cell'))
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cellbl import *
 TAN15 = math.tan(math.radians(15)); HT = 3.2
 def camframe(v):
@@ -28,12 +28,13 @@ class Shot:
     def cam(s):
         c = bpy.data.cameras.new('cam'); c.sensor_fit = 'VERTICAL'; c.sensor_height = 24; c.lens = 12 / TAN15; c.clip_start = .005; c.clip_end = 1000; c.dof.use_dof = True; c.dof.aperture_blades = 0; s.c = c; s.co = obj('cam', c); s.sc.camera = s.co; s.look(s.views[0])
     def look(s, v, A=None):
-        from mathutils import Matrix; P, r, u, f = camframe(v); m = np.eye(4); m[:3, 0], m[:3, 1], m[:3, 2], m[:3, 3] = r, u, -f, P * U; s.co.matrix_world = Matrix(m.tolist()); D = v['D']; far = min(1, max(0, (math.log10(D) - 2.1) / 1.2)); A = A if A is not None else D * (.0115 - .0085 * far); s.c.dof.focus_distance = v.get('focus', D) * U; s.c.dof.aperture_fstop = s.c.lens * 1e-3 / (2 * max(A, 1e-3) * U)
+        from mathutils import Matrix; P, r, u, f = camframe(v); m = np.eye(4); m[:3, 0], m[:3, 1], m[:3, 2], m[:3, 3] = r, u, -f, P * U; s.co.matrix_world = Matrix(m.tolist()); D = v['D']; far = min(1, max(0, (math.log10(D) - 2.1) / 1.2)); A = A if A is not None else D * (.0115 - .0085 * far) * (.55 if s.h > 1500 else 1); s.c.dof.focus_distance = v.get('focus', D) * U; s.c.dof.aperture_fstop = s.c.lens * 1e-3 / (2 * max(A, 1e-3) * U)
         haze_group(); HZ['near'].default_value = D * U * 1.05; HZ['scale'].default_value = D * U * 2.4; HZ['color'].default_value = (.040, .030, .022, 1); HZ['amt'].default_value = 1.
     # ---------------------------------------------------------------- what stands still
     def membranes(s, m=70.):
         M = s.M; far = s.px > .95; L = {}
-        def heads(fn, name, mat, r=.50, col=None, keep=None, z=None):
+        if s.px < .35: M['_wall'].p.inputs['Base Color'].default_value = (*(TAN * [.62, .56, .46]), 1)
+        def heads(fn, name, mat, r=.50 if s.px > .35 else .56, col=None, keep=None, z=None):
             d = np.load(f'{G}/{fn}.npz'); p = d['p']; k = s.seen(p, m); p = p[k]
             if far and len(p) > 1e6: q = s.rg.random(len(p)) < (.45 / s.px) ** 2 * 1.35; p = p[q]; r = r * max(1, s.px / .72)
             if len(p): points(name, p, r * s.rg.uniform(.90, 1.10, len(p)).astype(np.float32), mat, col(p) if col else None)
@@ -80,7 +81,7 @@ class Shot:
     def body(s, m=200.):
         d = np.load(f'{G}/body.npz'); v, f = s.cullmesh(d['v'], d['f'], m)
         if not len(f): return
-        obj('body', mesh('body', v, f), [s.M['wall']]); p = np.load(f'{G}/body_heads.npz')['p']; k = s.seen(p, 30.); p = p[k]; r = .50
+        obj('body', mesh('body', v, f), [s.M['wall']]); p = np.load(f'{G}/body_heads.npz')['p']; k = s.seen(p, 30.); p = p[k]; r = .50 if s.px > .35 else .56
         if s.px > .8: q = s.rg.random(len(p)) < (.46 / s.px) ** 2 * 1.35; p = p[q]; r *= max(1, s.px / .72)
         if len(p): points('body_heads', p, r, s.M['lipidb'])
         if os.path.exists(f'{G}/body_top.npz'):                                                         # near the cut the heads keep the colour of the rim
@@ -93,8 +94,14 @@ class Shot:
         if len(p): points('beads', p, r, s.M['bead'], c)
         log('beads', len(p)); d = np.load(f'{G}/coll.npz'); v, f, a, c = s.cullmesh(d['v'], d['f'], m, d['s'], d['c'])
         if len(f): obj('coll', mesh('coll', v, f, {'s': ('FLOAT', 'value', a), 'col': ('FLOAT_COLOR', 'color', rgba(c))}), [s.M['coll']])
+    def finekeys(s, S, lim=.085):
+        """species that come so close to the camera that single atoms show"""
+        P, sid, ok, out = S['P'].astype(np.float32), S['sid'], S['S'] > 0, set(); X = getattr(s, 'extra', None)
+        if X is not None: P = np.r_[P, X[0]]; sid = np.r_[sid, X[1]]; ok = np.r_[ok, np.ones(len(X[1]), bool)]
+        for C, r, u, f in s.frames[len(s.frames) // 3:]: d = P - C.astype(np.float32); z = d @ f.astype(np.float32); k = ok & (z > 0) & (np.abs(d @ r.astype(np.float32)) < z * TAN15 * s.as_ + 10) & (np.abs(d @ u.astype(np.float32)) < z * TAN15 + 10) & (2 * z * TAN15 / s.h < lim); out |= set(np.unique(sid[k]).tolist())
+        return {s.keys[i] for i in out}
     def molecules(s, skip=None):
-        S = np.load(f'{G}/film_scene.npz' if os.path.exists(f'{G}/film_scene.npz') else f'{R}/data/film_scene.npz'); s.S = S; s.keys = [str(k) for k in S['keys']]; s.lib = Library(s.keys, s.M['protein']); s.pal = np.array([lin(str(h)) for h in S['pal']]); n = len(S['sid']); rg = np.random.default_rng(3); c = s.pal[S['C']]; c = c * np.exp(rg.normal(0, .10, (n, 1))) * np.exp(rg.normal(0, .035, (n, 3))); s.col = np.clip(c, 0, 1).astype(np.float32); s.P0, s.Q0, s.S0 = S['P'].astype(np.float32), S['Q'].astype(np.float32), S['S'].astype(np.float32); k = np.ones(n, bool) if skip is None else ~skip(S); s.kk = k; s.mols = s.lib.cloud('mols', S['sid'][k], s.P0[k], s.Q0[k], s.S0[k], s.col[k]); log('molecules', k.sum())
+        S = np.load(f'{G}/film_scene.npz' if os.path.exists(f'{G}/film_scene.npz') else f'{R}/data/film_scene.npz'); s.S = S; s.keys = [str(k) for k in S['keys']]; s.lib = Library(s.keys, s.M['protein'], s.finekeys(S)); s.pal = np.array([lin(str(h)) for h in S['pal']]); n = len(S['sid']); rg = np.random.default_rng(3); c = s.pal[S['C']]; c = c * np.exp(rg.normal(0, .10, (n, 1))) * np.exp(rg.normal(0, .035, (n, 3))); c = c * S['DK'][:, None] if 'DK' in S.files else c; s.col = np.clip(c, 0, 1).astype(np.float32); s.P0, s.Q0, s.S0 = S['P'].astype(np.float32), S['Q'].astype(np.float32), S['S'].astype(np.float32); k = np.ones(n, bool) if skip is None else ~skip(S); s.kk = k; s.mols = s.lib.cloud('mols', S['sid'][k], s.P0[k], s.Q0[k], s.S0[k], s.col[k]); log('molecules', k.sum())
     def save(s, path, exr=True):
         i = s.sc.render.image_settings; i.media_type = 'IMAGE' if hasattr(i, 'media_type') else None
         if exr: i.file_format = 'OPEN_EXR'; i.color_depth = '16'; i.exr_codec = 'DWAA'; i.color_mode = 'RGB'

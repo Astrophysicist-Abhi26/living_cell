@@ -5,7 +5,7 @@ const dir = process.argv[2], want = process.argv.slice(3); const M = JSON.parse(
 const D = { n: 0, a: [], add(key, x, y, z, q, col, cat, kd, s = 1, jit = 0) { this.a.push(lib[key].id, x, y, z, q[0], q[1], q[2], q[3], s, col, (cat & 15) + (jit ? 0 : 16), kd); this.n++; }, commit() {} }, T = { n: 0, a: [], seg(a, b, ra, rb, c, cat, st, arc, c2, kd) { this.a.push(a.x, a.y, a.z, b.x, b.y, b.z, ra, rb, c, st & 7, arc || 0, kd || 0); this.n++; }, commit() {} };
 const lib = {}; LIB.forEach((m, i) => { lib[m.k] = { id: i, r: m.r, key: m.k }; }); const cap = 48, B = { C: new Float32Array(cap * 4), Q: new Float32Array(cap * 4), S: new Float32Array(cap * 4), n: 0, cap, a: [], g: {} };
 const W = { M, S, lib, U: { uPit: { value: new THREE.Vector4() }, uPitN: { value: new THREE.Vector3() }, uPitS: { value: new THREE.Vector3() } }, mol: { dynamic: () => D }, tubes: { dynamic: () => T }, mem: { bowls: () => B } };
-const addColor = (h) => { let i = M.pal.indexOf(h); if (i < 0) i = M.pal.push(h) - 1; return i; }; const live = new Live(W, addColor), ST = makeStops(W, live, M);
+const addColor = (h) => { let i = M.pal.indexOf(h); if (i < 0) i = M.pal.push(h) - 1; return i; }; const live = new Live(W, addColor); live.all = true; const ST = makeStops(W, live, M);
 const place = (v) => { const t = Math.max(0.0016, v.t); return new THREE.Vector3(v.x + Math.sin(t) * Math.sin(v.a) * v.D, v.y - Math.sin(t) * Math.cos(v.a) * v.D, v.z + Math.cos(t) * v.D); };
 for (const s of TOUR) {
   if (want.length && !want.includes(s.id)) continue; const N = Math.round(s.s * FPS), speed = Math.pow(10, s.speed === undefined ? -0.7 : s.speed); ST.begin(s); const mol = [], tub = [], bow = [], views = [], cm = [], ct = [], cb = [], time = [], pit = [], vs = [];

@@ -1,6 +1,6 @@
 # cellbl.py — assembles the cell in Blender from the prepared arrays (1 Blender unit = 100 nm)
 import bpy, numpy as np, json, os, math, sys, time
-R = os.path.expanduser('~/living_cell'); G = os.environ.get('GEO') or f'{R}/data/geo'; U = 0.01; T0 = time.time()
+R = os.path.expanduser('~/living_cell'); G = os.environ.get('GEO') or f'{R}/data/geo'; U = 0.01; T0 = time.time(); FINE = os.environ.get('FINE') or '/media/user/Elements/living_cell/mesh_f'; CLIPS = os.environ.get('CLIPS') or f'{R}/clips72'
 def log(*a): print(f'[{time.time() - T0:6.1f}s]', *a, flush=True)
 def lin(h): h = h.lstrip('#'); c = np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)]) / 255; return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 def fresh(w=2560, h=1440, spp=64, thr=.02):
@@ -73,7 +73,7 @@ def materials(sss=.0):
     for pos, col in ((.66, TAN * [.82, .80, .76]), (.80, TAN * [1.02, .93, .84]), (.90, TAN * [.62, .58, .52]), (.955, TAN * [1.18, 1.17, 1.16])): e = cr.elements.new(pos); e.color = (*np.clip(col, 0, 1), 1)
     a.l.new(r, v.inputs[0]); tc = a.new('ShaderNodeTexCoord'); ns = a.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = .28; ns.inputs['Detail'].default_value = 4.; a.l.new(pi.outputs['Position'], ns.inputs['Vector']); n2 = a.new('ShaderNodeValToRGB'); n2.color_ramp.elements[0].position = .36; n2.color_ramp.elements[0].color = (1.0, .80, .66, 1); n2.color_ramp.elements[1].position = .62; n2.color_ramp.elements[1].color = (.93, 1.0, 1.0, 1); a.l.new(ns.outputs[0], n2.inputs[0]); m['lipidb'] = a.surf(a.mix(v.outputs[0], n2.outputs[0], 1., 'MULTIPLY'), .44, .36)
     a = Mat('lipidc'); pi = a.new('ShaderNodePointInfo'); m['lipidc'] = a.surf(a.mix(a.attr('col').outputs['Color'], (0, 0, 0), a.math('MULTIPLY', pi.outputs['Random'], .35)), .5, .3)
-    a = Mat('wall'); m['wall'] = a.surf(TAN * [.46, .41, .33], .8, .1)
+    a = Mat('wall'); m['wall'] = a.surf(TAN * [.46, .41, .33], .8, .1); m['_wall'] = a
     a = Mat('tail'); pi = a.new('ShaderNodeHairInfo'); m['tail'] = a.surf(a.mix(lin('#F3E3BC'), lin('#C9AE7C'), pi.outputs['Random']), .42, .4)
     a = Mat('rim'); s = a.attr('s'); ab = a.math('ABSOLUTE', s.outputs['Fac']); f = a.math('SMOOTH_MAX', a.math('DIVIDE', a.math('SUBTRACT', ab, .10), .55), 0.); f = a.math('MINIMUM', f, 1.); m['rim'] = a.surf(a.mix(TAN * .20, a.mix(lin('#EAD9B0'), lin('#D9C6A0'), a.math('GREATER_THAN', ab, 2.2)), f), .6, .2)
     a = Mat('rimdark'); m['rimdark'] = a.surf(TAN * [.115, .092, .062], .9, .05)
@@ -83,16 +83,17 @@ def materials(sss=.0):
     return m
 # ------------------------------------------------------------------------------------------------ instancing
 class Library:
-    def __init__(s, keys, mat):
-        s.keys = list(keys); s.idx = {k: i for i, k in enumerate(s.keys)}; s.c = bpy.data.collections.new('LIB'); n = 0
+    def __init__(s, keys, mat, fine=()):
+        s.keys = list(keys); nf = 0; s.idx = {k: i for i, k in enumerate(s.keys)}; s.c = bpy.data.collections.new('LIB'); n = 0
         for i, k in enumerate(s.keys):
             fn = f'{R}/mesh/{k}.npz'
+            if k in fine and os.path.exists(f'{FINE}/{k}.npz'): fn = f'{FINE}/{k}.npz'; nf += 1                      # atom-by-atom surface where the molecule is seen from close by
             if k == 'dot' or not os.path.exists(fn): t = np.linspace(0, 2 * np.pi, 25)[:-1]; ph = np.linspace(0, np.pi, 13); A, B = np.meshgrid(ph, t, indexing='ij'); v = np.c_[(np.sin(A) * np.cos(B)).ravel(), (np.sin(A) * np.sin(B)).ravel(), np.cos(A).ravel()]; q = (np.arange(12)[:, None] * 24 + np.arange(24)[None]).ravel(); w = (np.arange(12)[:, None] * 24 + (np.arange(24)[None] + 1) % 24).ravel(); f = np.c_[q, q + 24, w + 24, w]; c = np.ones((len(v), 3)); a = np.zeros(len(v))
             else: d = np.load(fn); v, f, c, a = d['v'], d['f'], d['c'], d['a']; c = c.astype(np.float32); k = a > 0; c[k] = np.where(c[k] <= .04045, c[k] / 12.92, ((np.maximum(c[k], 0) + .055) / 1.055) ** 2.4)      # own colours are given in sRGB
             col = rgba(c.astype(np.float32)); col[:, 3] = a; me = mesh(f'M{i:03d}_{k}', v, f, {'tint': ('FLOAT_COLOR', 'color', col)}); me.materials.append(mat); s.c.objects.link(bpy.data.objects.new(f'M{i:03d}_{k}', me)); n += len(f)
         g = bpy.data.node_groups.new('Inst', 'GeometryNodeTree'); g.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); g.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry'); N, Lk = g.nodes, g.links; gi, go = N.new('NodeGroupInput'), N.new('NodeGroupOutput'); io = N.new('GeometryNodeInstanceOnPoints'); ci = N.new('GeometryNodeCollectionInfo'); ci.inputs['Collection'].default_value = s.c; ci.inputs['Separate Children'].default_value = True; ci.inputs['Reset Children'].default_value = True; io.inputs['Pick Instance'].default_value = True
         def na(name, t): x = N.new('GeometryNodeInputNamedAttribute'); x.data_type = t; x.inputs['Name'].default_value = name; return x.outputs[0]
-        Lk.new(gi.outputs[0], io.inputs['Points']); Lk.new(ci.outputs[0], io.inputs['Instance']); Lk.new(na('sid', 'INT'), io.inputs['Instance Index']); Lk.new(na('rot', 'QUATERNION'), io.inputs['Rotation']); Lk.new(na('scl', 'FLOAT'), io.inputs['Scale']); Lk.new(io.outputs[0], go.inputs[0]); s.g = g; log('library', len(s.keys), 'species', n, 'triangles')
+        Lk.new(gi.outputs[0], io.inputs['Points']); Lk.new(ci.outputs[0], io.inputs['Instance']); Lk.new(na('sid', 'INT'), io.inputs['Instance Index']); Lk.new(na('rot', 'QUATERNION'), io.inputs['Rotation']); Lk.new(na('scl', 'FLOAT'), io.inputs['Scale']); Lk.new(io.outputs[0], go.inputs[0]); s.g = g; log('library', len(s.keys), 'species', nf, 'of them fine', n, 'triangles')
     def cloud(s, name, sid, P, Q, S, C):
         """instances: species index, position (nm), quaternion xyzw, scale, linear colour"""
         me = bpy.data.meshes.new(name); s.fill(me, sid, P, Q, S, C); o = obj(name, me); o.modifiers.new('Inst', 'NODES').node_group = s.g; return o
