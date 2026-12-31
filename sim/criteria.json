@@ -1,0 +1,8 @@
+{
+ "written": "2026-12-31, before any run",
+ "T1_free": "One sphere size with almost no neighbours (phi=0.0005): long-time D/D0 within 0.02 of 1",
+ "T2_low_density": "phi=0.05: D/D0 within 0.02 of Brady 1/(1+2 phi g); exact theory is 1-2phi to first order",
+ "T3_crowded": "phi=0.10, 0.20, 0.30: D/D0 within 0.04 of Brady 1/(1+2 phi g), g = Carnahan-Starling contact value (an approximation)",
+ "T4_step": "Halving the time step changes D/D0 at phi=0.20 by less than 0.03",
+ "C1_cell": "GFP in a HeLa-like protein mixture against measured 15-25 um^2/s. Expected to FAIL (too fast) if crowding alone does not explain the slowdown; reported either way"
+}
