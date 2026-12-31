@@ -1,6 +1,6 @@
 // world.js — decodes the packed scene and assembles molecules, tubes, membranes and floors
 import * as THREE from 'three';
-import { GPU, decodeLibrary, buildAtlas, atomViews, Molecules, Tubes } from './engine.js';
+import { GPU, decodeLibrary, buildAtlas, atomViews, Molecules, Tubes, spotHash } from './engine.js';
 import { Membranes } from './membrane.js';
 const unzig16 = (z) => (z >>> 1) ^ -(z & 1);
 export function decodeScene(M, u8) {
@@ -21,6 +21,7 @@ export function makeUniforms(pal) {
 export function buildWorld(renderer, libMeta, libBin, M, bin, T = 56) {
   const tuneGL = () => { const gl = renderer.getContext(), pv = gl.getExtension('WEBGL_provoking_vertex'); if (pv) pv.provokingVertexWEBGL(pv.FIRST_VERTEX_CONVENTION_WEBGL); return !!gl.getExtension('EXT_conservative_depth'); };            // Metal and Direct3D take flat values from a triangle's first corner; asked for the last one, the browser rewrites every index list of every draw call. All our flat values are the same at the three corners
   GPU.early = tuneGL(); const lib = decodeLibrary(libMeta, libBin); let atlas = buildAtlas(renderer, lib, T); const S = decodeScene(M, bin), U = makeUniforms(M.pal); const mol = new Molecules(renderer, lib, atlas, U), tubes = new Tubes(U), mem = new Membranes(U, M.prof), scene = new THREE.Scene();
+  S.H = new Uint32Array(S.n); for (let i = 0; i < S.n; i++) S.H[i] = spotHash(S.P[i * 4], S.P[i * 4 + 1], S.P[i * 4 + 2]);
   mol.add(S.P, S.Q, S.I, S.n, M.mt); for (const [a, c, x, y, z, r] of M.tt) tubes.add(S.A.subarray(a * 4, (a + c) * 4), S.B.subarray(a * 4, (a + c) * 4), S.TI.subarray(a * 4, (a + c) * 4), c, false, new THREE.Sphere(new THREE.Vector3(x, y, z), r), S.TK.subarray(a, a + c));
   mem.walls(M.ch, S.cP); mem.bowls(M.bowls); mem.floors(M.floor, S.lab, S.dist); const tan = Math.max(0, M.pal.indexOf('#D9C6A0')), body = mem.body(S.bV, S.bN, S.bF, tan); mem.body(S.kV, S.kN, S.kF, tan); mem.body(S.jV, S.jN, S.jF, tan, true); mem.pit(); mem.group.traverse((o) => { o.renderOrder = -1; }); scene.add(mol.group, tubes.group, mem.group); const fr = new THREE.Frustum(), pm = new THREE.Matrix4();
   return { scene, U, mol, tubes, mem, S, lib, M, job: null, restore() { tuneGL(); atlas = buildAtlas(renderer, lib, T); U.uAN.value = atlas.N; U.uAC.value = atlas.C; mol.key = ''; mol.last = 0; U.uReal.value = 0; if (mol.at) this.redraw(); }, redraw() { this.job = atomViews(renderer, lib, atlas, U, mol.at); }, work() { if (this.job && this.job.next().done) this.job = null; }, update(cam, H) { cam.updateMatrixWorld(); U.uCam.value.copy(cam.position); fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); mol.update(cam, H, fr); mem.lod(cam); tubes.lod(cam); tubes.beads(cam, U.uProj.value, fr); } };

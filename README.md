@@ -1,6 +1,6 @@
 # The Living Cell
 
-One closed human cell, shown two ways: a path-traced film (20 shots, 2 min 26 s with title and credits) and, underneath it, a live WebGL2 model of the same cell. Drag, tap or scroll to leave the film and look around the live model at the same moment. Scroll in far enough and every molecule turns into the atoms of its Protein Data Bank entry.
+One closed human cell, shown two ways: a path-traced film (20 shots, 2 min 26 s with title and credits) and, underneath it, a live WebGL2 model of the same cell. Drag, tap or scroll to leave the film and look around the live model at the same moment. Scroll in far enough and every molecule turns into the atoms of its Protein Data Bank entry. About 115,000 free molecules follow a computed Brownian motion.
 
 - **Website:** https://astrophysicist-abhi26.github.io/living_cell/
 - **Film only, 1080p with captions:** [docs/film/the-living-cell-film-1080p.mp4](docs/film/the-living-cell-film-1080p.mp4)
@@ -9,7 +9,8 @@ One closed human cell, shown two ways: a path-traced film (20 shots, 2 min 26 s 
 
 | Folder | Contents |
 |---|---|
-| `docs/` | The website: one `index.html` with the live model inside, `atoms.json` with the atoms shown close up, and the film shots |
+| `sim/` | The simulation: crowded proteins, motors, and the computed motion shown in the live model. Start with [sim/README.md](sim/README.md) |
+| `docs/` | The website: one `index.html` with the live model inside, `atoms.json` with the atoms shown close up, `motion.json` with the computed motion, and the film shots |
 | `src/` | Page source, the scripts that turn structures into the cell, and the packed data |
 | `src/film/` | Recording, Blender rendering and film assembly |
 

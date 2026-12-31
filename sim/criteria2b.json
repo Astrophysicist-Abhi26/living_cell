@@ -1,0 +1,5 @@
+{
+ "written": "2027-01-01, before the run",
+ "O1_maxwell": "Non-overlapping balls filling 20 %: diffusion within 0.03 of Maxwell's formula 1/(1+phi/2), after extrapolation to zero step",
+ "O2_cell": "Shares of the cytoplasm outside the nucleus: mitochondria 0.129 (capsules, radius 250, axis 400 nm, Ghaemi et al. 2020), ER 0.053 (tubes, radius 40 nm, assumed), others 0.059 (balls, radius 250 nm, assumed). Result is reported, no limit"
+}

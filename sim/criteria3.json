@@ -1,0 +1,9 @@
+{
+ "written": "2027-01-01, before any step 3 run",
+ "M1_single": "One kinesin alone: speed 1.0 um/s and mean run 1.0 um recovered within 3 % (checks the code, not nature)",
+ "M2_team": "Cargo with 1 to 4 kinesins: mean run length within 5 % of the exact formula of Klumpp & Lipowsky 2005, v/(N pi) [(1 + pi/eps)^N - 1]",
+ "M3_diffusion": "Diffusion only, from 5.0 um to the cell edge at 8.9 um with a reflecting nucleus of 4.5 um: mean arrival time within 3 % of the exact solution",
+ "C3_vesicles": "Independent data (HeLa, PMC10587482): nanovesicles of about 36 nm move almost only by diffusion, while large endosomes and lysosomes (100 nm to 1 um) are mainly directed. PASS if, with one motor, diffusion is the faster way at 36 nm and the motor route is the faster way at 300 nm and above",
+ "motor_numbers": "Kinesin-1: speed 1 um/s, unbinding 1/s, binding 5/s (Klumpp & Lipowsky 2005; Mueller et al. 2008), step 8 nm",
+ "microtubules": "Radial from the centre, number set by half of HeLa tubulin being in filaments; straightness, both assumptions"
+}
