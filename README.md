@@ -1,6 +1,6 @@
 # The Living Cell
 
-One closed human cell, shown two ways: a path-traced film (20 shots, 2 min 16 s) and, underneath it, a live WebGL2 model of the same cell. Drag, tap or scroll to leave the film and look around the live model at the same moment. Scroll in far enough and every molecule turns into the atoms of its Protein Data Bank entry.
+One closed human cell, shown two ways: a path-traced film (20 shots, 2 min 26 s with title and credits) and, underneath it, a live WebGL2 model of the same cell. Drag, tap or scroll to leave the film and look around the live model at the same moment. Scroll in far enough and every molecule turns into the atoms of its Protein Data Bank entry.
 
 - **Website:** https://astrophysicist-abhi26.github.io/living_cell/
 - **Film only, 1080p with captions:** [docs/film/the-living-cell-film-1080p.mp4](docs/film/the-living-cell-film-1080p.mp4)
@@ -47,7 +47,7 @@ Needs a Linux machine with an NVIDIA GPU. The render scripts expect `~/living_ce
 2. Export atoms with `export_atoms.py`, then make the surfaces: `mesh.py` for every molecule, `mesh_big.py` for the few very large assemblies, `mesh_fine.py` for close-ups, where single atoms show.
 3. Prepare the membranes with `prep.py`, `floorfix.py`, `cytfix.py` and `ves72.py`.
 4. `fill7.py` adds molecules to the depth of the cell until it is closer to the crowding of a real one, pushes overlapping ones apart and keeps microtubules, centrioles and all moving machines in clear view. Its result is `film/fill.npz`. For the page, copy `scene.bin` and `scene.json` of the bare cell to `scene.base.bin` and `scene.base.json` and run `add_scene.py film/fill.npz`.
-5. `film73.sh GEODIR SAMPLES SHOT...` renders the shots in 4K, `web73.sh` makes the lighter copies for the page, `labels72.mjs` works out where the names go, and `onefilm72.py` joins the film with title, captions, names and credits.
+5. `film73.sh GEODIR SAMPLES SHOT...` renders the shots in 4K, `web73b.sh` makes the lighter copies for the page (all together below 220 MB, because one version of a claude.ai artifact holds 256 MB), `labels72.mjs` works out where the names go, and `onefilm72.py` joins the film with title, captions, names and credits.
 
 The page rebuild was checked from this repository. The structure and rendering steps were not re-run from a fresh copy.
 
@@ -64,7 +64,7 @@ The page rebuild was checked from this repository. The structure and rendering s
 ## Credits
 
 - Structures: [RCSB Protein Data Bank](https://www.rcsb.org). The page's About panel lists the entries and references.
-- The visual style takes its inspiration from iJEP Studio's [Inside a Living Cell: A 5‑Minute Tour](https://youtu.be/Hf89mjJsbDY). The layout, code and renders here are separate work, not affiliated with them.
+- The visual style takes its inspiration from iJEP Studio's [Inside a Living Cell: A 5‑Minute Tour](https://youtu.be/Hf89mjJsbDY) and from *Cellular Landscape* by Evan Ingersoll and Gaël McGill (2015). The layout, code and renders here are separate work, not affiliated with either.
 - Libraries: three.js, fflate and N8AO. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Licence
