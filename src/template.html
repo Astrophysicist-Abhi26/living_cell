@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Living Cell</title><link rel="artifact-thumbnail" href="thumb.jpg">
-<meta name="claude:search" content="An interactive 3D model and path-traced film of one whole human cell, built from Protein Data Bank structures. Twenty stops show the nucleus, nuclear pores, ribosomes, Golgi, mitochondria and ATP synthase, clathrin uptake, and kinesin and dynein walking vesicles along microtubules. Every scene can be entered, turned and zoomed live.">
+<meta name="claude:search" content="An interactive 3D model and path-traced film of one whole human cell, built from Protein Data Bank structures. Twenty stops show the nucleus, nuclear pores, ribosomes, Golgi, mitochondria and ATP synthase, clathrin uptake, and kinesin and dynein walking vesicles along microtubules. Every scene can be entered, turned and zoomed live, down to single atoms.">
 <style>
 :root{--ink:#F6F1E4;--mute:#B9B3A4;--glass:rgba(15,18,28,.76);--line:rgba(255,255,255,.16);--gold:#F2C14E}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0a08;color:var(--ink);font:14px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
@@ -29,7 +29,7 @@ button{font:inherit;color:var(--ink);background:var(--glass);border:1px solid va
 </style></head><body>
 <div id="stage"></div><div id="film"></div><svg id="lines" aria-hidden="true"></svg><div id="labels"></div>
 <div id="loading"><div>Building the cell</div><div id="status">starting</div></div>
-<header><h1>The Living Cell</h1><p>Drag to turn, scroll to zoom, right-drag to move. Click anything to name it.</p></header>
+<header><h1>The Living Cell</h1><p>Drag to turn, right-drag to move. Scroll in until you see atoms. Click anything to name it.</p></header>
 <button id="resume">▶ Back to the film</button>
 <div id="pad" role="group" aria-label="Turn and zoom"><button id="tu" title="Tilt up" aria-label="Tilt up"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button><button id="tl" title="Turn left" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M4 9v5h5"/><path d="M4.6 14A8 8 0 1 0 7 7.2"/></svg></button><button id="spin" title="Keep turning" aria-label="Keep turning"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="3.6"/><path d="M12 3v18" stroke-dasharray="2 3.2"/></svg></button><button id="tr" title="Turn right" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M20 9v5h-5"/><path d="M19.4 14A8 8 0 1 1 17 7.2"/></svg></button><button id="td" title="Tilt down" aria-label="Tilt down"><svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg></button><button id="zo" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button id="zi" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>
 <nav><button id="blay">Layers</button><button id="blive">Live</button><button id="snap" title="Save a 3840-pixel-wide picture of this view">4K picture</button><button id="babout">About</button></nav>

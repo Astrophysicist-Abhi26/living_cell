@@ -33,7 +33,7 @@ export function makePost(renderer, scene, camera, w, h, opt = {}) {
   const vm = new THREE.Matrix3();
   function update(D, sun, o = {}) { const el = renderer.domElement, H = el.height, W = el.width, dt = ao.beautyRenderTarget.depthTexture; vm.setFromMatrix4(camera.matrixWorldInverse); const t = Math.tan(camera.fov * Math.PI / 360);
     for (const u of [shadow.uniforms, cinema.uniforms]) { u.tDepth.value = dt; u.uNear.value = camera.near; u.uFar.value = camera.far; u.uRes.value.set(W, H); } shadow.uniforms.uTan.value.set(t * camera.aspect, t); shadow.uniforms.uL.value.copy(sun).applyMatrix3(vm).normalize(); shadow.uniforms.uLen.value = Math.max(6, Math.min(18, D * 0.028));
-    const c = Math.max(0, Math.min(1, (Math.log10(D) - 2.1) / 1.2)); const cu = cinema.uniforms; cu.uFocus.value = o.focus || D; cu.uK.value = 2.3 - 2.0 * c; cu.uBlur.value = H * (0.0135 - 0.0095 * c); cu.uHazeAmt.value = 0.38 * (1 - c); cu.uDOF.value = o.dof === false ? 0 : 1; cu.uSharp.value = 0.10 + 0.35 * c;
+    const c = Math.max(0, Math.min(1, (Math.log10(D) - 2.1) / 1.2)); const cu = cinema.uniforms; cu.uFocus.value = o.focus || D; cu.uK.value = (2.3 - 2.0 * c) * (0.42 + 0.26 * Math.max(0, Math.min(1, (D - 60) / 200))); cu.uBlur.value = H * (0.0135 - 0.0095 * c); cu.uHazeAmt.value = 0.16 * (1 - c); cu.uDOF.value = o.dof === false ? 0 : 1; cu.uSharp.value = 0.10 + 0.35 * c;
     ao.configuration.aoRadius = Math.max(4, Math.min(34, D * 0.011)); ao.configuration.distanceFalloff = Math.max(0.5, Math.min(12, D * 0.004)); ao.configuration.intensity = o.ao || (2.1 - 0.8 * c); fxaa.uniforms.resolution.value.set(1 / W, 1 / H); }
   return { composer, ao, shadow, cinema, bloom, fxaa, update };
 }

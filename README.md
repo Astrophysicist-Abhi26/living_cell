@@ -1,6 +1,6 @@
 # The Living Cell
 
-One closed human cell, shown two ways: a path-traced film (20 shots, 2 min 16 s) and, underneath it, a live WebGL2 model of the same cell. Drag, tap or scroll to leave the film and look around the live model at the same moment.
+One closed human cell, shown two ways: a path-traced film (20 shots, 2 min 16 s) and, underneath it, a live WebGL2 model of the same cell. Drag, tap or scroll to leave the film and look around the live model at the same moment. Scroll in far enough and every molecule turns into the atoms of its Protein Data Bank entry.
 
 - **Website:** https://astrophysicist-abhi26.github.io/living_cell/ (works once GitHub Pages is switched on: Settings → Pages → Deploy from a branch → `main`, folder `/docs`)
 - **Film only, 1080p with captions:** [docs/film/the-living-cell-film-1080p.mp4](docs/film/the-living-cell-film-1080p.mp4)
@@ -9,7 +9,7 @@ One closed human cell, shown two ways: a path-traced film (20 shots, 2 min 16 s)
 
 | Folder | Contents |
 |---|---|
-| `docs/` | The website: one `index.html` with the live model inside, plus the film shots |
+| `docs/` | The website: one `index.html` with the live model inside, `atoms.json` with the atoms shown close up, and the film shots |
 | `src/` | Page source, the scripts that turn structures into the cell, and the packed data |
 | `src/film/` | Recording, Blender rendering and film assembly |
 
@@ -35,6 +35,7 @@ cd src
 python3 species.py && python3 packlib.py     # molecular surfaces -> lib.json, lib.bin
 python3 layout.py                            # where everything goes -> plan.pkl (about 500 MB)
 python3 skin.py && python3 scene.py          # membranes and every instance -> scene.bin, scene.json
+python3 export_atoms.py && python3 atoms.py  # the atoms that can be seen from outside -> ../docs/atoms.json
 npm run build
 ```
 
@@ -53,12 +54,12 @@ The page rebuild was checked from this repository. The structure and rendering s
 ## Accuracy
 
 - Most free proteins of the cytosol and the ER are there in the proportions counted in HeLa cells (Itzhak et al. 2016, eLife).
-- Proteins are surfaces of PDB coordinates at true size. The cell itself is shrunk to 2.8 µm so that its molecules stay visible.
+- Proteins are surfaces of PDB coordinates at true size. Close up, 1.1 million atoms are drawn at their measured places (all molecules except clathrin, whose entry has one point per amino acid). The cell itself is shrunk to 2.8 µm so that its molecules stay visible.
 - Microtubules are a left-handed three-start lattice with a seam (3JAR). DNA is right-handed, coiled coils left-handed. Centriole triplets lean clockwise seen from the far end (Woglar et al. 2022).
 - Kinesin heads bind as in 4HNA, swing 16 nm and advance the load 8 nm per step. Dynein walks the other way, towards the centrosome.
 - Coated pit: flat membrane, 16 nm shoulder, 58 nm bulb. The dynamin collar is one right-handed turn (6DLU). Transferrin sits on its receptor (3S9L aligned on 1CX8).
 
-**Simplified:** proteins fill about a tenth of the space, roughly half as much as in a real cell; threads without a structure are tubes; dynactin is a short actin-like rod; clathrin cages reuse one leg pattern (1XI4).
+**Simplified:** proteins fill about a tenth of the space, roughly half as much as in a real cell; threads without a structure are tubes, and close up beads placed by a recipe; dynactin is a short actin-like rod; clathrin cages reuse one leg pattern (1XI4).
 
 ## Credits
 
