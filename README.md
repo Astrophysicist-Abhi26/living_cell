@@ -2,7 +2,7 @@
 
 One closed human cell, shown two ways: a path-traced film (20 shots, 2 min 16 s) and, underneath it, a live WebGL2 model of the same cell. Drag, tap or scroll to leave the film and look around the live model at the same moment. Scroll in far enough and every molecule turns into the atoms of its Protein Data Bank entry.
 
-- **Website:** https://astrophysicist-abhi26.github.io/living_cell/ (works once GitHub Pages is switched on: Settings → Pages → Deploy from a branch → `main`, folder `/docs`)
+- **Website:** https://astrophysicist-abhi26.github.io/living_cell/
 - **Film only, 1080p with captions:** [docs/film/the-living-cell-film-1080p.mp4](docs/film/the-living-cell-film-1080p.mp4)
 
 ## What is where
@@ -23,7 +23,7 @@ npm ci
 npm run build      # writes ../docs/index.html
 ```
 
-Editing the JavaScript, shaders, template or captions only needs this.
+Editing the JavaScript, shaders, template or captions only needs this. `node speedtest.mjs` tries the speed control (`speed.js`) on simulated computers.
 
 ## Rebuild the cell from the structures
 
