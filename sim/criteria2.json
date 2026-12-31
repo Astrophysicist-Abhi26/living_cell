@@ -1,0 +1,9 @@
+{
+ "written": "2027-01-01, before any step 2 run",
+ "R1_readdy": "Equal spheres at phi 0.20 and 0.30 in ReaDDy 2 (stiff soft-sphere repulsion mapped to a hard sphere by the Barker-Henderson diameter): D/D0 within 0.04 of our engine",
+ "R2_engine": "Our C engine, steps 0.025 and 0.0125 extrapolated to zero: within 0.03 of the published fit (arXiv 1501.02696 Eq. 47) at phi 0.05, 0.10, 0.20, 0.30",
+ "C2_prediction": "GFP chains of 1 to 5 units in HeLa cytoplasm. Measured ratio of diffusion in the cell to diffusion in solution, from Pack et al. 2006 (PMC1630477): 0.31, 0.35, 0.33, 0.28, 0.28. Composition comes from HeLa protein counts only, nothing is tuned to these values. PASS if the mean absolute difference over the five sizes is below 0.06",
+ "variants": "A: proteins as compact spheres. B: proteins as spheres of their hydrodynamic (Stokes) radius, as Ando & Skolnick 2010 did. Both are reported; neither is chosen afterwards",
+ "water_flow": "Hydrodynamic slowing is not simulated. It is multiplied in as the published short-time formula D_S/D0 = 1 - 1.8315 phi (1 + 0.12 phi - 0.70 phi^2), one factor for all sizes",
+ "assumptions": "Nucleus 15 %, mitochondria 11 %, ER 4.5 %, other organelles 5 % of the cell; half of actin and half of tubulin in filaments; ribosome radius 12.5 nm; proteins as single chains; proteins classified mostly nuclear left out"
+}
