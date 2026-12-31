@@ -4,8 +4,8 @@ export class Speed {
   // io: atoms (asked for by the picture), beads, capA, capT, dpr, maxDPR and step(k, off), which leaves out or brings back the k-th refinement (0: finer shading, 1: beaded threads, 2: focus blur, 3: glow, 4: sun shadows)
   constructor(io, big = false) { this.io = io; this.big = big; this.start = io.dpr; this.a0 = io.capA; this.t = []; this.sum = 0; this.q = 0; this.fast = false; this.skip = 0; this.cut = null; this.keep = 0; this.wait = 15000; this.top = 4e6; this.soft = null; this.hard = null; this.sharp = 0; this.pause = 15000; this.hold = 0; this.rest = 8000; this.back = -1e9; }
   reset() { this.t.length = 0; this.sum = 0; }
-  // dt in seconds, now in milliseconds. A page that is hidden or in the background is slowed down by the browser: that says nothing about the graphics card
-  frame(dt, now) { if (dt > 0.7) return; this.t.push(dt); this.sum += dt; const n = this.t.length; if (n < 36 && (n < 10 || this.sum < 1.5)) return; const m = this.t.sort((a, b) => a - b)[n >> 1]; this.reset(); return this.decide(m, now); }
+  // dt: seconds since the last frame; now: milliseconds; need: how long computing and drawing one frame really took, if known. When frames come far more slowly than that, the browser is holding the page back (covered window, battery saver), and leaving things out would not help
+  frame(dt, now, need = 0) { if (dt > 0.7 || (need && dt > 2 * need + 0.015)) return; this.t.push(dt); this.sum += dt; const n = this.t.length; if (n < 36 && (n < 10 || this.sum < 1.5)) return; const m = this.t.sort((a, b) => a - b)[n >> 1]; this.reset(); return this.decide(m, now); }
   up(now) { this.io.step(this.q++, true); this.skip = 1; if (now - this.back < 20000) this.rest = Math.min(240000, this.rest * 3); this.hold = now + this.rest; return 'refinement ' + this.q + ' off'; }
   softer(m, lo, now) { const io = this.io; this.soft = { m, d: io.dpr }; io.dpr = Math.max(lo, io.dpr * clamp(Math.sqrt(0.034 / m), 0.72, 0.9)); this.sharp = now + 6000; return 'less sharp'; }
   decide(m, now) {
