@@ -56,13 +56,14 @@ def _cell(p, L, nc):
     return c
 
 @nb.njit(cache=True)
-def _sweeps(pos, true, r, sd, L, nc, head, nxt, n):
+def _sweeps(pos, true, free, r, sd, L, nc, head, nxt, n):
     acc = 0; N = pos.shape[0]; p = np.empty(3); d = np.empty(3)
     for _ in range(n * N):
         i = np.random.randint(N)
         for k in range(3):
             d[k] = np.random.normal() * sd[i]
             p[k] = (pos[i, k] + d[k]) % L
+            free[i, k] += d[k]  # the same walk with no neighbours, for a paired comparison
         if _hit(pos, r, i, p, L, nc, head, nxt):
             continue
         a = _cell(pos[i], L, nc); b = _cell(p, L, nc)
@@ -106,19 +107,31 @@ def simulate(r, D0, phi, dt, t_total, t_frame, t_equil, seed):
     nc = int(L / (2 * r.max()))
     if nc < 3: raise ValueError("box too small for the largest protein")
     _seed(seed)
-    N = len(r); pos = np.zeros((N, 3)); true = np.zeros((N, 3))
+    N = len(r); pos = np.zeros((N, 3)); true = np.zeros((N, 3)); free = np.zeros((N, 3))
     head = np.empty(nc ** 3, np.int64); nxt = np.full(N, -1, np.int64)
     got = _place(pos, r, L, nc, head, nxt, 200000)
     if got < N: raise RuntimeError(f"could only place {got} of {N}")
     sd = np.sqrt(2 * D0 * dt)
-    _sweeps(pos, true, r, sd, L, nc, head, nxt, int(round(t_equil / dt)))
-    true[:] = 0
+    _sweeps(pos, true, free, r, sd, L, nc, head, nxt, int(round(t_equil / dt)))
+    true[:] = 0; free[:] = 0
     per = max(1, int(round(t_frame / dt))); nf = int(round(t_total / (per * dt)))
-    out = np.zeros((nf + 1, N, 3), np.float32); acc = 0
+    out = np.zeros((nf + 1, N, 3), np.float32); outf = out.copy(); acc = 0
     for f in range(1, nf + 1):
-        acc += _sweeps(pos, true, r, sd, L, nc, head, nxt, per); out[f] = true
+        acc += _sweeps(pos, true, free, r, sd, L, nc, head, nxt, per); out[f] = true; outf[f] = free
     assert overlaps(pos, r, L) == 0
-    return dict(t=np.arange(nf + 1) * per * dt, x=out, L=L, acc=acc / (nf * per * N), r=r, D0=D0, pos=pos.copy())
+    return dict(t=np.arange(nf + 1) * per * dt, x=out, xf=outf, L=L, acc=acc / (nf * per * N), r=r, D0=D0, pos=pos.copy())
 
 def msd(x, lags):
     return np.array([((x[l:] - x[:-l]) ** 2).sum(2).mean(0) for l in lags])  # (lag, particle)
+
+def ratio(s, sel, lags, blocks=10):
+    """D/D0 of the particles sel, from MSD slopes of the real and the paired free walk.
+    The same random moves drive both, so most of the sampling noise cancels.
+    Error: spread over groups of particles."""
+    a = msd(s["x"][:, sel], lags); b = msd(s["xf"][:, sel], lags); t = np.asarray(lags, float); t -= t.mean()
+    A = t @ a; B = t @ b
+    n = len(A) // blocks * blocks
+    ga = A[:n].reshape(blocks, -1).sum(1); gb = B[:n].reshape(blocks, -1).sum(1)
+    R = ga.sum() / gb.sum()
+    jk = np.array([(ga.sum() - ga[i]) / (gb.sum() - gb[i]) for i in range(blocks)])
+    return R, np.sqrt((blocks - 1) / blocks * ((jk - jk.mean()) ** 2).sum())
