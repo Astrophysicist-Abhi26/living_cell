@@ -11,4 +11,6 @@ run('RTX, window at dpr 1', { base: 0.006, atom: 4e-9, pix: 1.0e-3, mp: 1.8, cap
 run('MacBook Pro M4, quick', { base: 0.012, atom: 6e-9, pix: 4.0e-3, mp: 1.48, capA: 900000, hz: 120 });
 run('MacBook Pro M4, throttled 5 times', { base: 0.012, atom: 6e-9, pix: 4.0e-3, mp: 1.48, capA: 900000, hz: 120, slow: () => 5 });
 run('MacBook Pro M4, throttled for the first minute', { base: 0.012, atom: 6e-9, pix: 4.0e-3, mp: 1.48, capA: 900000, hz: 120, slow: (t) => (t < 60 ? 5 : 1), show: 40 });
+run('MacBook, whole cell, not held up by pixels', { base: 0.030, atom: 6e-9, pix: 0.9e-3, mp: 1.1, capA: 900000, hz: 120, want: 0, show: 30 });
+run('MacBook, a short rush of other work', { base: 0.012, atom: 6e-9, pix: 4.0e-3, mp: 1.48, capA: 900000, hz: 120, want: 0, slow: (t) => (t > 20 && t < 35 ? 3 : 1), show: 30 });
 run('Intel laptop', { base: 0.035, atom: 5e-8, pix: 1.6e-2, mp: 1.3, capA: 126000 });
