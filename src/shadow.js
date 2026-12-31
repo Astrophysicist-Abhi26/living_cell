@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 export class SunShadow {
   constructor(renderer, W, size = 3072) { this.r = renderer; this.W = W; this.size = size; this.cam = new THREE.PerspectiveCamera(1, 1, 1, 10); this.cam.matrixAutoUpdate = true; this.make(size); this.on = true; this.key = ''; }
-  make(size) { if (this.rt) this.rt.dispose(); this.size = size; const rt = this.rt = new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, format: THREE.RedFormat, type: THREE.UnsignedByteType, depthBuffer: true, stencilBuffer: false, generateMipmaps: false }); rt.depthTexture = new THREE.DepthTexture(size, size, THREE.UnsignedIntType); rt.depthTexture.minFilter = rt.depthTexture.magFilter = THREE.NearestFilter; this.W.U.uSh.value = rt.depthTexture; }
+  make(size) { if (this.rt) this.rt.dispose(); this.size = size; this.old = null; const rt = this.rt = new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, format: THREE.RedFormat, type: THREE.UnsignedByteType, depthBuffer: true, stencilBuffer: false, generateMipmaps: false }); rt.depthTexture = new THREE.DepthTexture(size, size, THREE.UnsignedIntType); rt.depthTexture.minFilter = rt.depthTexture.magFilter = THREE.NearestFilter; this.W.U.uSh.value = rt.depthTexture; }
   // target: what the camera looks at; R: half width of the lit region (nm)
   // skip: leave out up to this many frames as long as the view hardly changes
   update(target, R, camera, skip = 0) {
